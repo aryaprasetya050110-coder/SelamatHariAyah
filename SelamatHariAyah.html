@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Selamat Hari Ayah</title>
+<style>
+:root{--bg:#f6f6fb;--card:#ffffff;--accent:#2b6cb0;--muted:#6b7280}
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;margin:0;background:linear-gradient(180deg,var(--bg),#eef2ff);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.wrap{width:960px;max-width:100%;display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+.card{background:var(--card);border-radius:16px;padding:26px;box-shadow:0 10px 30px rgba(13,38,76,0.08)}
+.left{padding:20px}
+h1{margin:0 0 8px;font-size:24px;color:var(--accent)}
+p.lead{margin:0 0 20px;color:var(--muted)}
+.gifts{display:flex;flex-wrap:wrap;gap:12px}
+.gift{width:110px;height:110px;border-radius:12px;background:linear-gradient(180deg,#fff,#fcfcff);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;user-select:none;transition:transform .18s ease,box-shadow .18s ease;box-shadow:0 6px 14px rgba(23,42,77,0.06)}
+.gift:hover{transform:translateY(-6px)}
+.gift.locked{opacity:.4;cursor:default;transform:none}
+.emoji{font-size:34px;margin-bottom:8px}
+.gtitle{font-size:13px;color:#111827}
+.right{display:flex;flex-direction:column;gap:14px}
+.panel{background:linear-gradient(180deg,#fff,#fbfdff);border-radius:12px;padding:16px;box-shadow:0 8px 20px rgba(18,36,70,0.04)}
+.status{font-size:14px;color:#374151}
+.list{display:flex;gap:8px;flex-wrap:wrap}
+.message{min-height:90px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px}
+.message p{margin:0;font-size:18px}
+.final{display:none;align-items:center;flex-direction:column;gap:12px;text-align:center}
+.final h2{margin:0;color:#0f172a}
+.confetti{position:relative;overflow:hidden;width:100%;height:120px}
+.btn{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--accent);color:white;font-weight:600;text-decoration:none}
+footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;margin-top:12px}
+@media (max-width:880px){.wrap{grid-template-columns:1fr;}.right{order:2}}
+</style>
+</head>
+<body>
+<div class="wrap" id="cardArea">
+  <div class="card left">
+    <h1>Kartu Interaktif: Hadiah untuk Papa</h1>
+    <p class="lead">Klik hadiah di bawah untuk membuka pesan kecil. Kumpulkan semuanya — nanti ada kejutan di akhir!</p>
+    <div class="gifts" id="gifts">
+      <div class="gift" data-id="1" data-msg="Terima kasih sudah selalu mendukungku.❤️"><div class="emoji">👔</div><div class="gtitle">Dasi</div></div>
+      <div class="gift" data-id="2" data-msg="Kopi pagi bersama! Terima kasih Papa.☕"><div class="emoji">☕</div><div class="gtitle">Kopi</div></div>
+      <div class="gift" data-id="3" data-msg="Untuk Papa, makasih sudah mau membantuku sejauh ini.📚"><div class="emoji">📚</div><div class="gtitle">Buku</div></div>
+      <div class="gift" data-id="4" data-msg="Sudah jadi pahlawanku sejak kecil. Terima kasih!⚽"><div class="emoji">⚽</div><div class="gtitle">Bola</div></div>
+      <div class="gift" data-id="5" data-msg="Kacamata baru agar selalu jelas melihat ke-kerenan kita.👓"><div class="emoji">👓</div><div class="gtitle">Kacamata</div></div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="panel"><div class="status">Hadiah terkumpul: <strong id="count">0</strong>/5</div><div class="list" id="collected"></div></div>
+    <div class="panel message" id="message"><p>Yuk, klik hadiah — baca pesan kecil untuk Papa.</p></div>
+    <div class="panel final" id="finalPanel">
+      <div class="confetti" id="confettiArea"></div>
+      <h2 id="finalTitle">Selamat Hari Ayah! 🎉</h2>
+      <p id="finalText">Terima kasih sudah mendukungku setiap saat, tidak mudah menyerah, dan selalu sabar kepadakuu, sekali lagi makasih paaa.</p>
+      <a class="btn" id="downloadBtn" href="#">Simpan Kartu</a>
+    </div>
+  </div>
+  <footer>Made by Arya Prasetya Wira Bhakti Setiawan</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+const gifts=document.querySelectorAll('.gift');
+const msgBox=document.getElementById('message');
+const countEl=document.getElementById('count');
+const collected=document.getElementById('collected');
+const finalPanel=document.getElementById('finalPanel');
+const downloadBtn=document.getElementById('downloadBtn');
+const confettiArea=document.getElementById('confettiArea');
+let collectedIds=new Set();
+
+gifts.forEach(g=>{
+  g.addEventListener('click',()=>{
+    if(g.classList.contains('locked'))return;
+    const id=g.dataset.id, msg=g.dataset.msg;
+    msgBox.innerHTML=`<p><strong>${g.querySelector('.gtitle').textContent}:</strong> ${msg}</p>`;
+    g.classList.add('locked');
+    collectedIds.add(id);
+    countEl.textContent=collectedIds.size;
+    const pill=document.createElement('div');
+    pill.textContent=g.querySelector('.gtitle').textContent;
+    pill.style.padding='6px 10px';
+    pill.style.borderRadius='999px';
+    pill.style.background='#eef2ff';
+    pill.style.fontSize='13px';
+    pill.style.color='#0f172a';
+    collected.appendChild(pill);
+    if(collectedIds.size===gifts.length)setTimeout(showFinal,600);
+  });
+});
+
+function showFinal(){
+  finalPanel.style.display='flex';
+  makeConfetti();
+  finalPanel.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function makeConfetti(){
+  confettiArea.innerHTML='';
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');
+    el.style.position='absolute';
+    el.style.left=(Math.random()*100)+'%';
+    el.style.top=(Math.random()*20)+'%';
+    el.style.width='8px';
+    el.style.height='12px';
+    el.style.background=`hsl(${Math.random()*360} 80% 60%)`;
+    el.style.borderRadius='2px';
+    el.style.opacity='0.9';
+    el.style.animation=`fall ${(3+Math.random()*2).toFixed(1)}s linear forwards ${Math.random()}s`;
+    confettiArea.appendChild(el);
+  }
+  const style=document.createElement('style');
+  style.innerHTML=`@keyframes fall{to{transform:translateY(150px) rotate(200deg);opacity:0}}`;
+  document.head.appendChild(style);
+}
+
+downloadBtn.addEventListener('click',async e=>{
+  e.preventDefault();
+  const area=document.getElementById('cardArea');
+  const canvas=await html2canvas(area,{backgroundColor:'#f6f6fb'});
+  const link=document.createElement('a');
+  link.download='kartu-hari-ayah.png';
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+});
+</script>
+</body>
+</html>
